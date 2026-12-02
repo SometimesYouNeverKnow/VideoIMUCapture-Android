@@ -43,6 +43,13 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- EpochRift Pocket's door (StopShot): straight to OBJECT's one press once the
+                 phone is resting, then back. It opens the camera and returns nothing. -->
+            <intent-filter>
+                <action android:name="se.lth.math.videoimucapture.action.STOP_SHOT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".RollActivity"

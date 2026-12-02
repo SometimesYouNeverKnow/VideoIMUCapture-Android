@@ -107,6 +107,19 @@ public class CaptureModeManager implements StillnessTrigger.Listener {
         return mMode;
     }
 
+    /**
+     * Pocket's door ({@link StopShot}): OBJECT's one press, with [onDone] once its receipt is
+     * written. False if something is already running and owns the mode, so nothing fired.
+     */
+    public boolean fireStopShot(Runnable onDone) {
+        setMode(Mode.OBJECT);
+        if (mMode != Mode.OBJECT || mComposite.isActive()) {
+            return false;
+        }
+        mComposite.fire(mMode.name(), mTestTag, onDone);
+        return true;
+    }
+
     public boolean isRunning() {
         return mRunning;
     }
