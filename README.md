@@ -85,6 +85,15 @@ that fit a camera–IMU time offset absorb this silently. Fixed here; if you've 
 VIO datasets with upstream builds after lingering on the preview screen, it's worth a
 look at your time offsets.
 
+## Opened by another app (0.26)
+
+`se.lth.math.videoimucapture.action.STOP_SHOT` opens the camera straight into OBJECT's one
+press: it says "Rest the phone on something steady", waits until the gyro reads under
+0.02 rad/s for 1.5 s, fires the composite (focus stack, RAW exposure bracket, full RAW, lens
+pairs, with IMU and GNSS on the clock), and closes once the session is written. It returns no
+data; the session lands on the film roll like any other. EpochRift Pocket uses it to take a
+picture where its stop sends you.
+
 ## Install
 
 Grab the APK from [Releases](https://github.com/SometimesYouNeverKnow/VideoIMUCapture-Android/releases)

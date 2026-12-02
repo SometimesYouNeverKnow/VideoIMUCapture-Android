@@ -377,6 +377,7 @@ public class CameraCaptureActivity extends AppCompatActivity {
             new Thread(() -> CameraCensus.writeCensus(appContext), "CameraCensus").start();
             maybeRunStereoProbe();
             maybeCaptureStillsFromIntent();
+            maybeStopShotFromIntent();
         }
         Log.d(TAG, "onResume complete: " + this);
     }
@@ -434,6 +435,12 @@ public class CameraCaptureActivity extends AppCompatActivity {
 
         mImuManager.unregister();
         mGnssLogger.unregister();
+        // Left while waiting for the phone to rest: stop waiting. Back again, it is a plain
+        // camera; Pocket's button opens the door afresh.
+        if (mStopShot != null) {
+            mStopShot.cancel();
+            mStopShot = null;
+        }
         Log.d(TAG, "onPause complete");
     }
 
@@ -708,6 +715,61 @@ public class CameraCaptureActivity extends AppCompatActivity {
             new Handler(getMainLooper()).postDelayed(w::stopRecording, 2000L + 1500L * shots);
         }
         Log.i(TAG, "still burst " + mode + " x" + shots + " -> " + dir);
+    }
+
+    /** Pocket's door, while it waits for the phone to rest; null otherwise. */
+    private StopShot mStopShot;
+
+    /**
+     * Opened by EpochRift Pocket with {@link StopShot#ACTION}: OBJECT's one press once the phone
+     * is resting, then back to Pocket. Once per opening; the camera has to exist first, so it
+     * waits for it the way the still-burst extra does.
+     */
+    private void maybeStopShotFromIntent() {
+        if (!StopShot.ACTION.equals(getIntent().getAction())) {
+            return;
+        }
+        getIntent().setAction(null);
+        final Handler handler = new Handler(getMainLooper());
+        final int[] attempts = {0};
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                CameraCaptureFragment frag = getmCameraCaptureFragment();
+                if (mCamera2Proxy == null || frag == null || frag.getView() == null) {
+                    if (++attempts[0] < 40) {
+                        handler.postDelayed(this, 500L);
+                    } else {
+                        Log.w(TAG, "gave up waiting for the camera for Pocket's stop shot");
+                    }
+                    return;
+                }
+                mCaptureModeManager.setMode(CaptureModeManager.Mode.OBJECT);
+                frag.refreshModeHighlight();
+                frag.keepAwake();
+                frag.showStatus(StopShot.REST_LINE);
+                mStopShot = new StopShot(CameraCaptureActivity.this, () -> {
+                    mStopShot = null;
+                    CameraCaptureFragment f = getmCameraCaptureFragment();
+                    // A long wait for somewhere to rest it can outlast the idle sleep: wake it,
+                    // and give a woken preview a moment before the focus stack asks the lens.
+                    boolean slept = f != null && f.keepAwake();
+                    if (f != null) {
+                        f.showStatus(StopShot.STILL_LINE);
+                    }
+                    handler.postDelayed(() -> {
+                        boolean fired = mCaptureModeManager.fireStopShot(() -> {
+                            setResult(RESULT_OK);
+                            finish();
+                        });
+                        if (!fired) {
+                            Log.w(TAG, "stop shot not fired: a capture already owns the camera");
+                        }
+                    }, slept ? 1500L : 0L);
+                });
+                mStopShot.begin();
+            }
+        });
     }
 
     private void maybeCaptureStillsFromIntent() {

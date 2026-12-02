@@ -44,6 +44,14 @@ final class ObjectComposite {
 
     /** One press. Ignored while a composite is already part-way through. */
     void fire(final String modeName, final String testTag) {
+        fire(modeName, testTag, null);
+    }
+
+    /**
+     * One press, and [onDone] on the main thread once the session's receipt is written (Pocket's
+     * door, {@link StopShot}, hands back then). Not called if the press is ignored or can't start.
+     */
+    void fire(final String modeName, final String testTag, final Runnable onDone) {
         if (mCompositeActive) {
             Log.w(TAG, "composite already running; ignoring the press");
             return;
@@ -171,7 +179,12 @@ final class ObjectComposite {
             manifest.noteStereoMetaRows(proxy.stereoMetaRows());
             manifest.noteStillsFired(fired[0]);
             SessionReceipts.noteCost(manifest, mActivity);
-            mMain.postDelayed(() -> manifest.write(writer.accounting()), 1200L);
+            mMain.postDelayed(() -> {
+                manifest.write(writer.accounting());
+                if (onDone != null) {
+                    onDone.run();
+                }
+            }, 1200L);
             Log.i(TAG, "object composite complete: " + dir);
         }, multiLens ? 18500L : hasStereo ? 15500L : 10500L);   // stereo adds its warm-up(s)
     }

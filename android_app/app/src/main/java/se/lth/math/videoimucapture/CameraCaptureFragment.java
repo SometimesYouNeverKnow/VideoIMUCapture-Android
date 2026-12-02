@@ -290,6 +290,25 @@ public class CameraCaptureFragment extends Fragment
      * set the mode itself, and a strip still highlighting the operator's choice would be the
      * app disagreeing with itself in the one place the operator is looking.
      */
+    /**
+     * For Pocket's door: the camera kept from its idle sleep while the door waits for the phone
+     * to rest, and woken if it already slept. True if it was asleep, so the caller gives the
+     * preview a moment before firing.
+     */
+    public boolean keepAwake() {
+        boolean wasAsleep = mCameraAsleep;
+        cancelIdleTimer();
+        wakeCamera();
+        return wasAsleep;
+    }
+
+    /** Puts [line] on the status line; the next run state writes over it. For Pocket's door. */
+    public void showStatus(String line) {
+        if (mCaptureStatusText != null) {
+            mCaptureStatusText.setText(line);
+        }
+    }
+
     public void refreshModeHighlight() {
         CaptureModeManager modes =
                 ((CameraCaptureActivity) getActivity()).getmCaptureModeManager();
