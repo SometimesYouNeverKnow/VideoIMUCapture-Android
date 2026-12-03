@@ -440,6 +440,10 @@ public class CameraCaptureActivity extends AppCompatActivity {
         if (mStopShot != null) {
             mStopShot.cancel();
             mStopShot = null;
+            // Not pressed yet: a later press, after coming back by hand, is an ordinary one.
+            if (mCaptureModeManager != null && !mCaptureModeManager.isCompositeActive()) {
+                mCaptureModeManager.setAfterNextComposite(null);
+            }
         }
         Log.d(TAG, "onPause complete");
     }
@@ -721,8 +725,8 @@ public class CameraCaptureActivity extends AppCompatActivity {
     private StopShot mStopShot;
 
     /**
-     * Opened by EpochRift Pocket with {@link StopShot#ACTION}: OBJECT's one press once the phone
-     * is resting, then back to Pocket. Once per opening; the camera has to exist first, so it
+     * Opened by EpochRift Pocket with {@link StopShot#ACTION}: OBJECT, a line that says when the
+     * phone is steady, the person's own press, then back to Pocket. Once per opening; the camera has to exist first, so it
      * waits for it the way the still-burst extra does.
      */
     private void maybeStopShotFromIntent() {
@@ -748,24 +752,20 @@ public class CameraCaptureActivity extends AppCompatActivity {
                 frag.refreshModeHighlight();
                 frag.keepAwake();
                 frag.showStatus(StopShot.REST_LINE);
-                mStopShot = new StopShot(CameraCaptureActivity.this, () -> {
-                    mStopShot = null;
+                // The press is the person's (Josh, 2026-12-03): the gyro only says when it's
+                // steady. Their next OBJECT press hands back to Pocket once it's written.
+                mCaptureModeManager.setAfterNextComposite(() -> {
+                    setResult(RESULT_OK);
+                    finish();
+                });
+                mStopShot = new StopShot(CameraCaptureActivity.this, steady -> {
                     CameraCaptureFragment f = getmCameraCaptureFragment();
-                    // A long wait for somewhere to rest it can outlast the idle sleep: wake it,
-                    // and give a woken preview a moment before the focus stack asks the lens.
-                    boolean slept = f != null && f.keepAwake();
-                    if (f != null) {
-                        f.showStatus(StopShot.STILL_LINE);
+                    if (f == null || mCaptureModeManager.getMode() != CaptureModeManager.Mode.OBJECT
+                            || mCaptureModeManager.isCompositeActive()) {
+                        return;
                     }
-                    handler.postDelayed(() -> {
-                        boolean fired = mCaptureModeManager.fireStopShot(() -> {
-                            setResult(RESULT_OK);
-                            finish();
-                        });
-                        if (!fired) {
-                            Log.w(TAG, "stop shot not fired: a capture already owns the camera");
-                        }
-                    }, slept ? 1500L : 0L);
+                    f.keepAwake();
+                    f.showStatus(steady ? StopShot.STEADY_LINE : StopShot.REST_LINE);
                 });
                 mStopShot.begin();
             }

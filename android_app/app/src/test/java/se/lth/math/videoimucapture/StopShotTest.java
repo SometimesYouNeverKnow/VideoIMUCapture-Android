@@ -1,47 +1,48 @@
 package se.lth.math.videoimucapture;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+/**
+ * The door's steadiness only advises (Josh, 2026-12-03: "the person should trigger the shot, not
+ * auto on that"): these check when the line says steady, never that anything fires.
+ */
 public class StopShotTest {
     private static final long MS = 1_000_000L;
 
-    /** Feeds readings every 10 ms at a steady rate; returns how many fired. */
-    private static int run(StopShot.Steadiness s, long fromMs, long toMs, float omega) {
-        int fired = 0;
+    /** Feeds readings every 10 ms at one rate; returns whether it was steady at the end. */
+    private static boolean run(StopShot.Steadiness s, long fromMs, long toMs, float omega) {
+        boolean steady = false;
         for (long t = fromMs; t <= toMs; t += 10) {
-            if (s.feed(t * MS, omega, 0f, 0f)) {
-                fired++;
-            }
+            steady = s.feed(t * MS, omega, 0f, 0f);
         }
-        return fired;
+        return steady;
     }
 
     @Test
-    public void restingFiresOnceAfterTheWait() {
+    public void restingIsSteadyAfterTheWait() {
         StopShot.Steadiness s = new StopShot.Steadiness();
-        assertEquals(0, run(s, 0, 1400, 0.004f));
-        assertEquals(1, run(s, 1410, 3000, 0.004f));
-        assertEquals(0, run(s, 3010, 6000, 0.004f));
+        assertFalse(run(s, 0, 1400, 0.004f));
+        assertTrue(run(s, 1410, 1600, 0.004f));
+        assertTrue(run(s, 1610, 6000, 0.004f));
     }
 
     @Test
-    public void aHandHoldingStillNeverFires() {
+    public void aHandHoldingStillIsNeverSteady() {
         StopShot.Steadiness s = new StopShot.Steadiness();
-        assertEquals(0, run(s, 0, 10_000, 0.05f));
+        assertFalse(run(s, 0, 10_000, 0.05f));
     }
 
     @Test
-    public void oneJoltStartsTheCountAgain() {
+    public void aJoltMakesItUnsteadyAndStartsTheCountAgain() {
         StopShot.Steadiness s = new StopShot.Steadiness();
-        assertEquals(0, run(s, 0, 1000, 0.004f));
-        assertFalse(s.feed(1010 * MS, 0.3f, 0f, 0f));
-        // Quiet again from 1020 ms: 1.5 s later is 2520 ms, not 1500.
-        assertEquals(0, run(s, 1020, 2500, 0.004f));
-        assertTrue(s.feed(2520 * MS, 0.004f, 0f, 0f));
+        assertTrue(run(s, 0, 2000, 0.004f));
+        assertFalse(s.feed(2010 * MS, 0.3f, 0f, 0f));
+        // Quiet again from 2020 ms: steady at 3520 ms, not before.
+        assertFalse(run(s, 2020, 3510, 0.004f));
+        assertTrue(s.feed(3520 * MS, 0.004f, 0f, 0f));
     }
 
     @Test
