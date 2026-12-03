@@ -107,21 +107,24 @@ public class CaptureModeManager implements StillnessTrigger.Listener {
         return mMode;
     }
 
+    /** Run once after the next OBJECT composite's receipt is written; Pocket's door (StopShot). */
+    private Runnable mAfterNextComposite;
+
     /**
-     * Pocket's door ({@link StopShot}): OBJECT's one press, with [onDone] once its receipt is
-     * written. False if something is already running and owns the mode, so nothing fired.
+     * Pocket's door ({@link StopShot}): the next OBJECT press, the person's own, runs [r] once its
+     * session is written, so the door can hand back. Null clears it.
      */
-    public boolean fireStopShot(Runnable onDone) {
-        setMode(Mode.OBJECT);
-        if (mMode != Mode.OBJECT || mComposite.isActive()) {
-            return false;
-        }
-        mComposite.fire(mMode.name(), mTestTag, onDone);
-        return true;
+    public void setAfterNextComposite(Runnable r) {
+        mAfterNextComposite = r;
     }
 
     public boolean isRunning() {
         return mRunning;
+    }
+
+    /** An OBJECT composite is part-way through its sequence. */
+    public boolean isCompositeActive() {
+        return mComposite.isActive();
     }
 
     public StillnessTrigger getTrigger() {
@@ -356,7 +359,11 @@ public class CaptureModeManager implements StillnessTrigger.Listener {
     /** The camera button. Exactly one entry point, whatever the mode. */
     public void onCaptureButton() {
         if (mMode == Mode.OBJECT) {
-            mComposite.fire(mMode.name(), mTestTag);
+            Runnable after = mComposite.isActive() ? null : mAfterNextComposite;
+            if (after != null) {
+                mAfterNextComposite = null;
+            }
+            mComposite.fire(mMode.name(), mTestTag, after);
             return;
         }
         if (mRunning) {
