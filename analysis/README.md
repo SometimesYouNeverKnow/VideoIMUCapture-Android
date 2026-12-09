@@ -33,7 +33,7 @@ stay that way**: the frames are photographs of wherever the phone was standing.
 
 Pull from PowerShell, not Git Bash (which rewrites `/sdcard/` paths):
 
-    $F = "/sdcard/Android/data/se.lth.math.videoimucapture/files"
+    $F = "/sdcard/Android/data/quest.epochrift.capture/files"
     adb pull "$F/camera_census.json" analysis/data/
     adb pull "$F/walk_2026_09_20_20_09_01" analysis/data/L1d
 

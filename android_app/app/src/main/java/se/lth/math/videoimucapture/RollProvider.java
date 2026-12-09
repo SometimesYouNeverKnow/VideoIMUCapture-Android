@@ -22,16 +22,16 @@ import java.util.List;
  * Recordings live in this app's private external files dir, which no other app can read
  * on Android 11+ -- not even through the folder picker. EpochRift Pocket needs the roll
  * to queue solves, so this hands it out on purpose, and only to a caller holding
- * {@code se.lth.math.videoimucapture.permission.READ_ROLL}. That permission is
+ * {@code quest.epochrift.capture.permission.READ_ROLL}. That permission is
  * signature-level: it is granted only to an app signed with this app's key, which keeps
  * the roll (video, GPS in the metadata) away from anything else on the phone.
  *
  * <pre>
- *   content://se.lth.math.videoimucapture.roll/sessions                       query: one row per session
- *   content://se.lth.math.videoimucapture.roll/sessions/{name}/thumb          openFile: JPEG
- *   content://se.lth.math.videoimucapture.roll/sessions/{name}/files          query: one row per file
- *   content://se.lth.math.videoimucapture.roll/sessions/{name}/files/{file}   openFile: read-only
- *   content://se.lth.math.videoimucapture.roll/sessions/{name}                delete: that one session
+ *   content://quest.epochrift.capture.roll/sessions                       query: one row per session
+ *   content://quest.epochrift.capture.roll/sessions/{name}/thumb          openFile: JPEG
+ *   content://quest.epochrift.capture.roll/sessions/{name}/files          query: one row per file
+ *   content://quest.epochrift.capture.roll/sessions/{name}/files/{file}   openFile: read-only
+ *   content://quest.epochrift.capture.roll/sessions/{name}                delete: that one session
  * </pre>
  *
  * Delete is the one irreversible thing here. It exists so Pocket can clear footage from
@@ -45,7 +45,7 @@ import java.util.List;
  * under the roll root and {@code file} a plain file directly under it.
  */
 public final class RollProvider extends ContentProvider {
-    public static final String AUTHORITY = "se.lth.math.videoimucapture.roll";
+    public static final String AUTHORITY = "quest.epochrift.capture.roll";
 
     public static final String COL_NAME = "name";
     public static final String COL_MODE = "mode";
