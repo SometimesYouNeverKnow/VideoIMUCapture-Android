@@ -16,14 +16,14 @@
     <!-- Lets EpochRift Pocket read the film roll through RollProvider. Signature-level:
          granted only to an app signed with this app's key, never on request. -->
     <permission
-        android:name="se.lth.math.videoimucapture.permission.READ_ROLL"
+        android:name="quest.epochrift.capture.permission.READ_ROLL"
         android:protectionLevel="signature" />
 
     <!-- Lets EpochRift Pocket delete one session at a time through RollProvider, once the
          footage is safe elsewhere. Separate from READ_ROLL and signature-level too: the
          provider is exported, so without a write permission anything could delete. -->
     <permission
-        android:name="se.lth.math.videoimucapture.permission.DELETE_ROLL"
+        android:name="quest.epochrift.capture.permission.DELETE_ROLL"
         android:protectionLevel="signature" />
 
     <application
@@ -46,7 +46,7 @@
             <!-- EpochRift Pocket's door (StopShot): straight to OBJECT's one press once the
                  phone is resting, then back. It opens the camera and returns nothing. -->
             <intent-filter>
-                <action android:name="se.lth.math.videoimucapture.action.STOP_SHOT" />
+                <action android:name="quest.epochrift.capture.action.STOP_SHOT" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -63,10 +63,10 @@
             android:parentActivityName=".RollActivity" />
         <provider
             android:name=".RollProvider"
-            android:authorities="se.lth.math.videoimucapture.roll"
+            android:authorities="quest.epochrift.capture.roll"
             android:exported="true"
-            android:readPermission="se.lth.math.videoimucapture.permission.READ_ROLL"
-            android:writePermission="se.lth.math.videoimucapture.permission.DELETE_ROLL" />
+            android:readPermission="quest.epochrift.capture.permission.READ_ROLL"
+            android:writePermission="quest.epochrift.capture.permission.DELETE_ROLL" />
     </application>
 
 </manifest>

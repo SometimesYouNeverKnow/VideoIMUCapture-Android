@@ -50,8 +50,8 @@ captures/
 # Comment next line if keeping position of elements in Navigation Editor is relevant for you
 .idea/navEditor.xml
 
-# Keystore files — never committed. The release key and its passwords live in
-# untracked local files (release.jks + keystore.properties); back them up outside git.
+# Keystore files — never committed. Since 0.28 the app is signed with EpochRift Pocket's
+# release key, which lives outside every repo (android_app/tools/build_signed.py).
 *.jks
 *.keystore
 keystore.properties

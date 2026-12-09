@@ -57,7 +57,7 @@ are welcome, and fixes arrive on hobby time, if at all.
   the current focal length. Needs *Freeze exposure* off. Never sets a manual exposure, so it
   cannot black out a frame; but it is untested on a moving device — verify before trusting it.
 
-Everything lands in `Android/data/se.lth.math.videoimucapture/files/<date>/` as
+Everything lands in `Android/data/quest.epochrift.capture/files/<date>/` as
 `video_recording.mp4` plus a protobuf sidecar (`video_meta.pb3`), stills alongside.
 **Nothing leaves the device** — the upstream Firebase analytics were removed entirely.
 
@@ -85,9 +85,9 @@ that fit a camera–IMU time offset absorb this silently. Fixed here; if you've 
 VIO datasets with upstream builds after lingering on the preview screen, it's worth a
 look at your time offsets.
 
-## Opened by another app (0.26, 0.27)
+## Opened by another app (0.26 on)
 
-`se.lth.math.videoimucapture.action.STOP_SHOT` opens the camera in OBJECT. It says "Rest the
+`quest.epochrift.capture.action.STOP_SHOT` opens the camera in OBJECT. It says "Rest the
 phone on something steady", and once the gyro has read under 0.02 rad/s for 1.5 s it says
 "Steady. Press the shutter for the set". The press is the person's: the gyro only advises (0.27;
 0.26 fired by itself). That press runs the composite (focus stack, RAW exposure bracket, full RAW,
@@ -97,11 +97,18 @@ take a picture where its stop sends you.
 
 ## Install
 
-Grab the APK from [Releases](https://github.com/SometimesYouNeverKnow/VideoIMUCapture-Android/releases)
-and sideload it. If upstream's app (or a debug build) is already installed, uninstall it
-first — the signing keys differ and Android refuses cross-key upgrades. Or build from
-source: open `android_app/` in Android Studio (JDK 17) and run it on your device.
-Upstream's released APK predates everything described here.
+Since 0.28 the app is `quest.epochrift.capture`, signed with EpochRift Pocket's release key and
+registered with Google's developer verification beside Pocket. Pocket reads the film roll through
+signature-level permissions, which Android grants only to an app signed with the same key, so the
+two must share a signer. Build it with `python android_app/tools/build_signed.py` (add `--install`
+to put it on the phone over adb); it refuses a build not signed with that key. Install this app
+before Pocket, or update Pocket after: Android grants the roll's permissions when Pocket is
+installed or updated. Up to 0.27 it was `se.lth.math.videoimucapture` with a debug key: Android
+sees the two as different apps, so both can sit on a phone, each with its own footage, until the
+old one is uninstalled.
+
+Anyone else: open `android_app/` in Android Studio (JDK 17) and run it on your device, signed
+with your own debug key. Upstream's released APK predates everything described here.
 
 ## Reading the data
 

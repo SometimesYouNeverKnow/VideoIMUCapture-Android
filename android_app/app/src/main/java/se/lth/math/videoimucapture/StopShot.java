@@ -27,7 +27,7 @@ final class StopShot implements SensorEventListener {
     private static final String TAG = "StopShot";
 
     /** The action Pocket opens this app with. */
-    static final String ACTION = "se.lth.math.videoimucapture.action.STOP_SHOT";
+    static final String ACTION = "quest.epochrift.capture.action.STOP_SHOT";
 
     /** What the status line says while the phone is moving. */
     static final String REST_LINE = "Rest the phone on something steady";

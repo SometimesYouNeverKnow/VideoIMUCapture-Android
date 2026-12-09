@@ -21,8 +21,8 @@ A cell that completes marks itself done and drops off "To shoot". `-List "Done*"
 from the Done list; to put it back on "To shoot" instead, clear its flag with the app stopped
 (debug builds only — `run-as` needs a debuggable app):
 
-    adb shell am force-stop se.lth.math.videoimucapture
-    adb shell 'run-as se.lth.math.videoimucapture sh -c "cd /data/data/se.lth.math.videoimucapture/shared_prefs && sed -i /cell_done_L1/d se.lth.math.videoimucapture_preferences.xml"'
+    adb shell am force-stop quest.epochrift.capture
+    adb shell 'run-as quest.epochrift.capture sh -c "cd /data/data/quest.epochrift.capture/shared_prefs && sed -i /cell_done_L1/d quest.epochrift.capture_preferences.xml"'
 
 Read the log as well as the receipt. The 18:53 L1 on 2026-09-20 said `agrees: true` while
 logcat said `Physical camera id: 5 is not valid!` five times.

@@ -638,7 +638,7 @@ public class CameraCaptureActivity extends AppCompatActivity {
      * tripod session is described exactly like a video session.
      *
      * Exposed as an intent extra so it can be driven over adb without UI:
-     *   adb shell am start -n se.lth.math.videoimucapture/.CameraCaptureActivity \
+     *   adb shell am start -n quest.epochrift.capture/se.lth.math.videoimucapture.CameraCaptureActivity \
      *       --es still_mode exposure --ei still_shots 5 --ef still_stops 2.0 --ez still_raw true
      */
     public File newCaptureDir(String prefix) {

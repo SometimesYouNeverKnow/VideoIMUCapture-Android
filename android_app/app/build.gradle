@@ -1,14 +1,15 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.protobuf'
 
-// Release signing reads from an untracked android_app/keystore.properties
-// (storeFile/storePassword/keyAlias/keyPassword). Absent that file, release
-// builds are simply unsigned — the repo never carries key material.
-def keystorePropsFile = rootProject.file('keystore.properties')
-def keystoreProps = new Properties()
-if (keystorePropsFile.exists()) {
-    keystorePropsFile.withInputStream { keystoreProps.load(it) }
-}
+// Signed with EpochRift Pocket's release key, because Pocket reads the film roll through
+// RollProvider and the roll's two permissions are signature-level: Android grants them only to
+// an app signed with the same key as this one. android_app/tools/build_signed.py hands Gradle the
+// key's place and password in the environment (POCKET_RELEASE_STORE, POCKET_RELEASE_PASSWORD) for
+// the one build; the repo never carries key material. Without them a build is signed with the
+// machine's debug key and is only good for looking at: Pocket can't read its roll.
+def pocketStore = System.getenv('POCKET_RELEASE_STORE')
+def pocketPassword = System.getenv('POCKET_RELEASE_PASSWORD')
+def pocketKey = pocketStore != null && pocketPassword != null
 
 android {
     namespace "se.lth.math.videoimucapture"
@@ -16,11 +17,14 @@ android {
     buildToolsVersion "35.0.1"
 
     defaultConfig {
-        applicationId "se.lth.math.videoimucapture"
+        // Its own id since 0.28, registered with Google's developer verification beside Pocket's.
+        // The id it was forked with (se.lth.math.videoimucapture) is upstream's, and the free
+        // account only registers names Android hasn't seen. The code's namespace stays upstream's.
+        applicationId "quest.epochrift.capture"
         minSdkVersion 24
         targetSdkVersion 34
-        versionCode 27
-        versionName "0.27"
+        versionCode 28
+        versionName "0.28"
 
         // WHICH BUILD SHOT THIS. versionName alone cannot answer it: a version is bumped once
         // and then a dozen builds carry it, so two clips that behave differently can both say
@@ -40,22 +44,30 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropsFile.exists()) {
-            release {
-                storeFile rootProject.file(keystoreProps['storeFile'])
-                storePassword keystoreProps['storePassword']
-                keyAlias keystoreProps['keyAlias']
-                keyPassword keystoreProps['keyPassword']
+        if (pocketKey) {
+            pocket {
+                storeFile file(pocketStore)
+                storeType 'pkcs12'
+                storePassword pocketPassword
+                keyAlias 'pocket'
+                keyPassword pocketPassword
             }
         }
     }
 
     buildTypes {
+        // The phone runs the debug build, signed with Pocket's key when it is given: still
+        // debuggable, so `adb shell run-as` reaches the app's files.
+        debug {
+            if (pocketKey) {
+                signingConfig signingConfigs.pocket
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (keystorePropsFile.exists()) {
-                signingConfig signingConfigs.release
+            if (pocketKey) {
+                signingConfig signingConfigs.pocket
             }
         }
     }

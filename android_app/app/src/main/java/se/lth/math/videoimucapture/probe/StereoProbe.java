@@ -35,7 +35,7 @@ import java.util.List;
  * committing to a session.
  *
  * Triggered by an intent extra rather than UI, so it can be run over adb:
- *   adb shell am start -n se.lth.math.videoimucapture/.CameraCaptureActivity \
+ *   adb shell am start -n quest.epochrift.capture/se.lth.math.videoimucapture.CameraCaptureActivity \
  *       --ez run_stereo_probe true
  * Result lands in the app files dir as stereo_probe.json.
  *
